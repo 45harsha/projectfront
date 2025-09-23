@@ -69,11 +69,14 @@ const PassShare = () => {
     if (stompClientRef.current) stompClientRef.current.disconnect();
     const socket = new SockJS(`${config.url}/ws`);
     const stompClient = Stomp.over(socket);
+    stompClient.debug = null;
+
     stompClient.connect({}, () => {
       stompClient.subscribe(`/topic/session/${passkey}`, () => fetchSessionFiles(passkey));
     }, () => {
-      setTimeout(() => connectWebSocket(passkey), 5000); // reconnect
+      setTimeout(() => connectWebSocket(passkey), 5000);
     });
+
     stompClientRef.current = stompClient;
   };
 
@@ -93,7 +96,6 @@ const PassShare = () => {
     }
   };
 
-  // File upload
   const handleFileUpload = async (file) => {
     if (!user?.id) return toast.error('Please log in');
     if (file.size > 10 * 1024 * 1024) return toast.error('Max 10MB');
@@ -123,8 +125,15 @@ const PassShare = () => {
     }
   };
 
-  const handleDrop = (e) => { e.preventDefault(); setIsDragging(false); Array.from(e.dataTransfer.files).forEach(handleFileUpload); };
-  const handleFileSelect = (e) => { if (e.target.files) Array.from(e.target.files).forEach(handleFileUpload); };
+  const handleDrop = (e) => {
+    e.preventDefault();
+    setIsDragging(false);
+    Array.from(e.dataTransfer.files).forEach(handleFileUpload);
+  };
+
+  const handleFileSelect = (e) => {
+    if (e.target.files) Array.from(e.target.files).forEach(handleFileUpload);
+  };
 
   const handleDownload = async (fileId, fileName) => {
     setDownloadProgress((prev) => ({ ...prev, [fileId]: 0 }));
@@ -138,7 +147,12 @@ const PassShare = () => {
       });
       const url = window.URL.createObjectURL(new Blob([res.data]));
       const link = document.createElement('a');
-      link.href = url; link.setAttribute('download', fileName); document.body.appendChild(link); link.click(); link.remove(); window.URL.revokeObjectURL(url);
+      link.href = url;
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
       toast.success(`Downloaded ${fileName}`);
     } catch (err) {
       toast.error('Download failed: ' + (err.response?.data?.message || err.message));
