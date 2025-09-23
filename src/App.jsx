@@ -31,30 +31,29 @@ const ProtectedAdminRoute = ({ element }) => {
   return element;
 };
 
-
 const AppRoutes = () => {
   const [theme, setTheme] = useState('default');
   const { user } = useContext(AuthContext);
-
   const currentTheme = themes[theme] || themes.default;
 
   return (
     <div className={`min-h-screen ${currentTheme.background} flex flex-col`}>
       <Routes>
-      
+        {/* Public routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
 
+        {/* Protected routes with Navbar/Layout */}
         <Route
-          path="/*"
+          path="*"
           element={
             <div className="flex flex-col h-screen overflow-hidden">
               {user?.isAdmin ? <AdminNavbar /> : <Navbar />}
               <main className="flex-1 overflow-auto px-4 container mx-auto py-2">
                 <Routes>
-                  <Route path="/dashboard" element={<Dashboard/>} />
+                  <Route path="/dashboard" element={<Dashboard />} />
                   <Route path="/admin-dashboard" element={<ProtectedAdminRoute element={<AdminDashboard />} />} />
                   <Route path="/pass-share" element={<PassShare />} />
                   <Route path="/nearby" element={<ComingSoon />} />
